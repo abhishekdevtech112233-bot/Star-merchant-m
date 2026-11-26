@@ -11,8 +11,17 @@
     // मोबाइल ब्राउज़र के डेस्कटॉप मोड को ओवरराइड करने के लिए
     const viewportMeta = document.querySelector('meta[name="viewport"]');
     if (viewportMeta) {
-      viewportMeta.content = 'width=480, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+      viewportMeta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover';
     }
+
+    // Android WebView / mobile browsers: block gesture zoom, but keep normal scrolling.
+    document.addEventListener('touchmove', (event) => {
+      if (event.touches && event.touches.length > 1) event.preventDefault();
+    }, { passive: false });
+    document.addEventListener('gesturestart', (event) => event.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (event) => event.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', (event) => event.preventDefault(), { passive: false });
+    document.addEventListener('dblclick', (event) => event.preventDefault(), { passive: false });
 
     function lockMobileViewport() {
       const shell = document.getElementById('appDeviceShell');
@@ -21,6 +30,7 @@
         // चौड़ी स्क्रीन पर शेल को केंद्र में रखकर 480px तक सीमित रखें।
         shell.style.margin = '0 auto';
         shell.style.maxWidth = '480px';
+        shell.style.width = '100%';
       }
     }
     window.addEventListener('resize', lockMobileViewport);
