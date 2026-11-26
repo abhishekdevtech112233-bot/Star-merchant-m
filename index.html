@@ -166,6 +166,7 @@
     .reel-grid-item { aspect-ratio: 1/1; background: #111827; border-radius: 8px; overflow: hidden; position: relative; cursor: pointer; user-select: none; border: 1px solid #E5E7EB; }
     .reel-grid-item video, .reel-grid-item img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .media-type-badge { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 9px; padding: 2px 5px; border-radius: 4px; font-weight: 800; pointer-events: none; }
+    .media-views-badge { position:absolute; bottom:4px; left:4px; background:rgba(0,0,0,0.78); color:#fff; font-size:9px; padding:3px 5px; border-radius:4px; font-weight:800; pointer-events:none; }
     .media-caption-tag { position: absolute; top: 4px; left: 4px; right: 4px; background: rgba(0,0,0,0.65); color: #FDE68A; font-size: 8.5px; padding: 2px 4px; border-radius: 4px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
     .reel-action-sheet { z-index: 999998; align-items: flex-end; }
     .reel-action-card { background: #FFFFFF; width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; box-shadow: 0 -10px 30px rgba(0,0,0,0.3); transform: translateY(100%); transition: transform 0.3s ease-out; }
@@ -296,6 +297,45 @@
     html.system-dark .merchant-query-table td { border-color:#262626 !important; }
     html.system-dark .profile-banner-box { border-color:#374151 !important; }
     html.system-dark .name-title-text { color:#F59E0B !important; }
+
+    .req-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .req-status-sent {
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+    }
+    .req-status-seen {
+      background: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+    .req-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .contact-req-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    html.system-dark .contact-req-card {
+      background: #121212 !important;
+      border-color: #262626 !important;
+      color: #F3F4F6 !important;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
@@ -336,7 +376,7 @@
       <div style="font-size:12px; color:#9CA3AF; margin-bottom:25px;" data-i18n="gate_subtitle">मर्चेंट पार्टनर नेटवर्क</div>
       <input type="tel" id="gateMerchantPhone" class="gate-input" placeholder="मोबाइल नंबर (Phone Number)" data-i18n-ph="gate_phone_ph" maxlength="10" inputmode="numeric" autocomplete="off">
       <input type="password" id="gateMerchantPin" class="gate-input" placeholder="4-अंकों का पिन" data-i18n-ph="gate_pin_ph" maxlength="4" inputmode="numeric" autocomplete="off">
-      <button class="gate-btn" id="gateLoginBtn" onclick="attemptGateLogin()" data-i18n="gate_btn">सुरक्षित लॉगिन</button>
+      <button class="gate-btn" id="gateLoginBtn" data-i18n="gate_btn">सुरक्षित लॉगिन</button>
       <div class="gate-message" id="gateMessage"></div>
     </div>
   </div>
@@ -380,7 +420,7 @@
         </div>
         <div class="stat-divider"></div>
         <div class="stat-col">
-          <div class="stat-label">Claim</div>
+          <div class="stat-label">Claims</div>
         </div>
       </div>
       <div class="action-card">
@@ -440,7 +480,10 @@
     <main id="tab-network" class="tab-screen">
       <div style="font-size:16px; font-weight:900; color:#111827; margin-bottom:4px;" data-i18n="net_title">🤝 B2B मर्चेंट स्टॉक नेटवर्क</div>
       <div style="font-size:11px; color:#6B7280; margin-bottom:14px;" data-i18n="net_sub">आसपास के दुकानदारों से सुरक्षित संपर्क करें।</div>
-      <div id="dynamicB2BNetworkContainer"><div style="font-size:12px; color:#6B7280; text-align:center; padding:20px;" data-i18n="loading">लोड हो रहा है...</div></div>
+
+      <div id="dynamicB2BNetworkContainer">
+        <div style="font-size:12px; color:#6B7280; text-align:center; padding:20px;" data-i18n="loading">लोड हो रहा है...</div>
+      </div>
     </main>
 
 
@@ -509,6 +552,12 @@
           <div class="notification-card">
             <div style="font-size:13px; font-weight:800; color:#4B5563; margin-bottom:8px;" data-i18n="admin_replies_title">Your questions and Admin replies:</div>
             <div id="supportQueriesContainer" style="font-size:12px; color:#6B7280; text-align:center; padding:16px;" data-i18n="no_queries_text">No queries sent yet.</div>
+          </div>
+          <div class="notification-card">
+            <div style="font-size:14px; font-weight:900; color:#111827; margin-bottom:8px;">📞💬 मर्चेंट कॉल व मैसेज रिक्वेस्ट्स</div>
+            <div id="incomingContactRequestsNotifBox">
+              <div style="font-size:12px; color:#6B7280; text-align:center; padding:12px;">अभी कोई नई कॉल या मैसेज रिक्वेस्ट नहीं है।</div>
+            </div>
           </div>
         </div>
         <div id="likesSubContent" style="display:none;">
@@ -635,8 +684,10 @@
     <div class="reel-action-card">
       <div class="action-sheet-title" data-i18n="sheet_title">⚙ मीडिया विकल्प</div>
       <div id="reelViewsInfoBox" style="background:#F3F4F6; color:#111827; padding:10px; border-radius:8px; margin-bottom:10px; font-size:12px; font-weight:800; text-align:center;">👁️ व्यूज़ लोड हो रहे हैं...</div>
+      <div id="reelLikesInfoBox" style="display:none; background:#111827; color:#F9FAFB; padding:10px; border:1px solid #374151; border-radius:8px; margin-bottom:10px; font-size:12px; font-weight:800; text-align:center;">⭐ कुल लाइक्स: 0</div>
       <button class="action-sheet-btn success" onclick="executeMediaAction('fullwatch')"><svg width="18" height="18" viewBox="0 0 100 100" fill="#111827" style="display:inline-block; vertical-align:middle;"><rect x="10" y="20" width="55" height="60" rx="8"/><polygon points="70,35 90,25 90,75 70,65"/></svg> <span data-i18n="sheet_watch">पूरा देखें / प्ले करें</span></button>
       <button class="action-sheet-btn" style="background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE;" onclick="executeMediaAction('edit')"> <span data-i18n="sheet_edit">कैप्शन एडिट करें</span></button>
+      <button class="action-sheet-btn success" id="reelRepostBtn" style="display:none;" onclick="executeMediaAction('repost')">↻ दोबारा पोस्ट करें</button>
       <button class="action-sheet-btn danger" onclick="executeMediaAction('delete')" data-i18n="sheet_del">🗑 डिलीट करें</button>
       <button class="btn-compact" style="background:#E5E7EB; color:#1F2937; margin-top:8px; width:100%; padding:10px;" onclick="closeReelActionSheet()" data-i18n="sheet_back">वापस जाएं</button>
     </div>
@@ -1056,6 +1107,10 @@
       document.getElementById('gateMessage').innerText = '';
     }
 
+    function digitsOnly(val) {
+      return String(val ?? '').replace(/\D/g, '');
+    }
+
     async function secureLoginRequest(merchantPhone, rawPin) {
       try {
         if (!supabaseClient) return { authenticated: false, error: new Error('SUPABASE_CLIENT_UNAVAILABLE') };
@@ -1081,65 +1136,248 @@
       }
     }
 
-    async function attemptGateLogin() {
-      const mPhone = document.getElementById('gateMerchantPhone').value.trim();
-      const mPin = document.getElementById('gateMerchantPin').value.trim();
-      const led = document.getElementById('gateLed');
-      const msgBox = document.getElementById('gateMessage');
-      const btn = document.getElementById('gateLoginBtn');
-      
-      if (!/^\d{10}$/.test(mPhone) || !/^\d{4}$/.test(mPin)) {
-        msgBox.className = 'gate-message msg-red';
-        msgBox.innerText = currentLang === 'en' ? "Please enter a valid 10-digit phone number and 4-digit PIN." : "कृपया सही 10-अंकों का मोबाइल नंबर और 4-अंकों का PIN दर्ज करें।";
-        return;
+    // Secure compatibility entry point: normalize input, then delegate to the RPC-backed login.
+    async function handlePhoneAndPinLogin(rawPhone, rawPin) {
+      return handleMerchantLoginSubmit(rawPhone, rawPin);
+    }
+
+    async function handleMerchantLoginSubmit(rawPhone, rawPin) {
+      const cleanPhoneDigits = digitsOnly(rawPhone);
+      const cleanPinDigits = digitsOnly(rawPin);
+
+      if (!cleanPhoneDigits || !cleanPinDigits || cleanPhoneDigits.length !== 10 || cleanPinDigits.length !== 4) {
+        return { authenticated: false, validationError: true, error: null };
+      }
+      if (!supabaseClient) {
+        return { authenticated: false, error: new Error('Database client is not ready.') };
+      }
+      if (!canMakeClientApiCall('merchant_login', 8, 60000)) {
+        return { authenticated: false, throttled: true, error: null };
       }
 
-      btn.innerText = currentLang === 'en' ? "Verifying..." : "डेटा चेक हो रहा है...";
-      led.className = 'led-indicator';
-      msgBox.innerText = "";
-      
-      const loginResult = await secureLoginRequest(mPhone, mPin);
-      if (!loginResult.authenticated) {
-        led.className = 'led-indicator led-red';
-        msgBox.className = 'gate-message msg-red';
-        if (loginResult.error) {
-          msgBox.innerText = currentLang === 'en'
-            ? '❌ Secure login could not be verified. Check the login RPC configuration.'
-            : '❌ सुरक्षित लॉगिन सत्यापित नहीं हो सका। लॉगिन RPC कॉन्फ़िगरेशन जाँचें।';
-        } else {
-          msgBox.innerText = currentLang === 'en' ? '❌ Wrong Phone or PIN.' : '❌ गलत मोबाइल नंबर या PIN।';
-        }
-        btn.innerText = t('gate_btn');
-        return;
-      }
+      // PIN validation happens only in the trusted RPC; no PIN/password column is fetched by the browser.
+      const loginResult = await secureLoginRequest(cleanPhoneDigits, cleanPinDigits);
+      if (!loginResult.authenticated) return loginResult;
 
       try {
-        // Secure RPC authenticates the PIN; profile query never fetches PIN data.
         const { data: merchant, error } = await supabaseClient.from('merchants')
           .select('id, shop_name, address, phone, profile_image_url, is_open_today, offer_text')
-          .eq('phone', mPhone)
+          .eq('phone', cleanPhoneDigits)
           .maybeSingle();
         if (error || !merchant) throw error || new Error('MERCHANT_NOT_FOUND');
-        localStorage.setItem('merchant_session_id', merchant.id);
-        led.className = 'led-indicator led-green';
-        msgBox.className = 'gate-message msg-green';
-        msgBox.innerText = currentLang === 'en' ? '🟢 Success! Opening dashboard...' : '🟢 सक्सेस! डैशबोर्ड खुल रहा है...';
-        btn.innerText = currentLang === 'en' ? 'Login Success!' : 'लॉगिन सफल!';
-        setTimeout(() => {
-          document.getElementById('mainLoginGate').style.display = 'none';
-          loadMerchantDataIntoApp(merchant);
-        }, 500);
-      } catch (err) {
-        console.error('Authenticated merchant profile could not be loaded:', err);
-        led.className = 'led-indicator led-red';
-        msgBox.className = 'gate-message msg-red';
-        msgBox.innerText = currentLang === 'en'
-          ? '❌ PIN was accepted, but merchant profile data could not be loaded. Check merchants table columns and SELECT permissions.'
-          : '❌ PIN स्वीकार हुआ, लेकिन मर्चेंट प्रोफ़ाइल लोड नहीं हुई। merchants टेबल के कॉलम और SELECT अनुमति जाँचें।';
-        btn.innerText = t('gate_btn');
+        return { authenticated: true, merchant, error: null };
+      } catch (error) {
+        return { authenticated: false, error };
       }
     }
 
+    async function triggerLoginFromUI(event) {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      const phoneVal = document.getElementById('gateMerchantPhone')?.value || '';
+      const pinVal = document.getElementById('gateMerchantPin')?.value || '';
+      await attemptGateLogin(phoneVal, pinVal);
+    }
+
+    async function attemptGateLogin() {
+      const rawPhone = arguments.length > 0 && arguments[0] != null ? arguments[0] : document.getElementById('gateMerchantPhone').value;
+      const rawPin = arguments.length > 1 && arguments[1] != null ? arguments[1] : document.getElementById('gateMerchantPin').value;
+      const led = document.getElementById('gateLed');
+      const msgBox = document.getElementById('gateMessage');
+      const btn = document.getElementById('gateLoginBtn');
+
+      btn.disabled = true;
+      btn.innerText = currentLang === 'en' ? 'Verifying...' : 'डेटा चेक हो रहा है...';
+      led.className = 'led-indicator';
+      msgBox.innerText = '';
+
+      const loginResult = await handlePhoneAndPinLogin(rawPhone, rawPin);
+      if (!loginResult.authenticated) {
+        btn.disabled = false;
+        btn.innerText = t('gate_btn');
+        if (loginResult.throttled) return;
+        if (loginResult.error && handleNetworkOrServerError(loginResult.error)) return;
+        led.className = 'led-indicator led-red';
+        msgBox.className = 'gate-message msg-red';
+        if (loginResult.validationError) {
+          msgBox.innerText = currentLang === 'en'
+            ? 'Please enter a valid 10-digit phone number and 4-digit numeric PIN.'
+            : 'कृपया सही 10-अंकों का मोबाइल नंबर और 4-अंकों का PIN दर्ज करें।';
+        } else if (loginResult.error && loginResult.error.message !== 'Database client is not ready.') {
+          msgBox.innerText = currentLang === 'en'
+            ? '❌ Secure login could not be verified. Check the login RPC configuration.'
+            : '❌ सुरक्षित लॉगिन सत्यापित नहीं हो सका। लॉगिन RPC कॉन्फ़िगरेशन जाँचें।';
+        } else if (loginResult.error) {
+          msgBox.innerText = currentLang === 'en' ? '❌ Database connection is not ready.' : '❌ डेटाबेस कनेक्शन तैयार नहीं है।';
+        } else {
+          msgBox.innerText = currentLang === 'en' ? '❌ Wrong Phone or PIN.' : '❌ गलत मोबाइल नंबर या PIN।';
+        }
+        return;
+      }
+
+      const merchant = loginResult.merchant;
+      localStorage.setItem('merchant_session_id', merchant.id);
+      led.className = 'led-indicator led-green';
+      msgBox.className = 'gate-message msg-green';
+      msgBox.innerText = currentLang === 'en' ? '🟢 Success! Opening dashboard...' : '🟢 सक्सेस! डैशबोर्ड खुल रहा है...';
+      btn.innerText = currentLang === 'en' ? 'Login Success!' : 'लॉगिन सफल!';
+      setTimeout(() => {
+        document.getElementById('mainLoginGate').style.display = 'none';
+        loadMerchantDataIntoApp(merchant);
+        btn.disabled = false;
+        btn.innerText = t('gate_btn');
+      }, 500);
+    }
+
+    function bindPhoneAndPinGateLogin() {
+      const loginBtn = document.getElementById('gateLoginBtn');
+      if (!loginBtn) return;
+
+      const gateBox = loginBtn.closest('div, section, form') || document;
+      const inputs = Array.from(gateBox.querySelectorAll('input'));
+      const phoneInput =
+        inputs.find(el => el.type === 'tel' || /phone|mobile|number/i.test(el.id + el.name + el.placeholder)) ||
+        inputs[0] || null;
+      const pinInput =
+        inputs.find(el => el.type === 'password' || /pin|pass/i.test(el.id + el.name + el.placeholder)) ||
+        inputs[1] || null;
+
+      if (pinInput) {
+        pinInput.setAttribute('inputmode', 'numeric');
+        if (pinInput.dataset.digitsOnlyBound !== '1') {
+          pinInput.dataset.digitsOnlyBound = '1';
+          pinInput.addEventListener('input', () => {
+            pinInput.value = digitsOnly(pinInput.value);
+          });
+        }
+      }
+
+      loginBtn.removeAttribute('onclick');
+      loginBtn.onclick = null;
+      if (loginBtn.dataset.phonePinBound === '1') return;
+      loginBtn.dataset.phonePinBound = '1';
+
+      loginBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        await attemptGateLogin(
+          phoneInput ? phoneInput.value : '',
+          pinInput ? pinInput.value : ''
+        );
+      }, true);
+    }
+
+    document.addEventListener('DOMContentLoaded', bindPhoneAndPinGateLogin);
+    setTimeout(bindPhoneAndPinGateLogin, 250);
+
+    // Custom confirmation modal (replaces browser-native confirm()).
+    function openNativeConfirmModal({ title, message, confirmText, cancelText, danger = false, onConfirm }) {
+      const html = `
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-compact" style="background:#F3F4F6; color:#111827; flex:1;" onclick="closeCustomPopup()">
+            ${escapeHtml(cancelText || (currentLang === 'en' ? 'Cancel' : 'रद्द करें'))}
+          </button>
+          <button type="button" id="nativeConfirmActionBtn" class="btn-compact"
+            style="background:${danger ? '#DC2626' : '#059669'}; color:#FFFFFF; flex:1;">
+            ${escapeHtml(confirmText || (currentLang === 'en' ? 'Confirm' : 'पुष्टि करें'))}
+          </button>
+        </div>
+      `;
+
+      showCustomAlert(
+        title || (currentLang === 'en' ? 'Confirm' : 'पुष्टि करें'),
+        message || '',
+        html,
+        true
+      );
+
+      setTimeout(() => {
+        const btn = document.getElementById('nativeConfirmActionBtn');
+        if (btn) {
+          btn.onclick = async () => {
+            closeCustomPopup();
+            if (typeof onConfirm === 'function') await onConfirm();
+          };
+        }
+      }, 50);
+    }
+
+    // Client-side request throttle; server-side policies are still required for enforcement.
+    const clientApiCallHistory = new Map();
+
+    function canMakeClientApiCall(actionKey, maxCalls, windowMs) {
+      const now = Date.now();
+      const prev = (clientApiCallHistory.get(actionKey) || []).filter(ts => now - ts < windowMs);
+      if (prev.length >= maxCalls) {
+        clientApiCallHistory.set(actionKey, prev);
+        const waitSec = Math.max(1, Math.ceil((windowMs - (now - prev[0])) / 1000));
+        showCustomAlert(
+          currentLang === 'en' ? 'Request Limit Reached' : 'रिक्वेस्ट लिमिट पूरी',
+          currentLang === 'en'
+            ? `Too many requests. Please wait ${waitSec}s and try again.`
+            : `बहुत ज़्यादा रिक्वेस्ट हो गई हैं। कृपया ${waitSec} सेकंड बाद प्रयास करें।`
+        );
+        return false;
+      }
+      prev.push(now);
+      clientApiCallHistory.set(actionKey, prev);
+      return true;
+    }
+
+    const EXPIRY_MS = 15 * 60 * 1000; // 15 minutes
+
+    function setExpiryCache(key, value, ttlMs = EXPIRY_MS) {
+      const payload = { value, expiresAt: Date.now() + ttlMs };
+      try {
+        localStorage.setItem(key, JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Cache write failed:', e);
+      }
+    }
+
+    function getExpiryCache(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.expiresAt !== 'number') {
+          localStorage.removeItem(key);
+          return null;
+        }
+        if (Date.now() >= parsed.expiresAt) {
+          localStorage.removeItem(key);
+          return null;
+        }
+        return parsed.value;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearExpiryCache(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    async function getDataWithExpiry(cacheKey, ttlMs, fetchFromSupabase) {
+      const cached = getExpiryCache(cacheKey);
+      if (cached !== null) return cached;
+      const freshData = await fetchFromSupabase();
+      setExpiryCache(cacheKey, freshData, ttlMs);
+      return freshData;
+    }
+
+    let pendingContactTarget = null;
+
+    // पेंडिंग / सीन स्टेटस बैज
+    function getRequestStatusBadge(isRead) {
+      if (isRead) {
+        return `<span class="req-status-pill req-status-seen"><span class="req-status-dot"></span>${currentLang === 'en' ? 'Seen' : 'पढ़ लिया'}</span>`;
+      }
+      return `<span class="req-status-pill req-status-sent"><span class="req-status-dot"></span>${currentLang === 'en' ? 'Sent' : 'पहुँचा'}</span>`;
+    }
+
+    // नेटवर्क मर्चेंट्स लिस्ट (सीधे नंबर के बजाय रीज़न फ़ॉर्म बटन)
+    // नेटवर्क लिस्ट के हर कार्ड के दाएँ हिस्से में Sent / Seen बैज दिखाने वाला फ़ंक्शन
     async function fetchB2BNetworkMerchants() {
       const container = document.getElementById('dynamicB2BNetworkContainer');
       if (!currentMerchantData) {
@@ -1147,32 +1385,335 @@
         return;
       }
       if (!supabaseClient) return;
+
       try {
-        const { data, error } = await supabaseClient.from('merchants').select('id, shop_name, address, phone, profile_image_url, is_open_today').eq('is_open_today', true);
-        if (error) throw error;
-        const otherMerchants = (data || []).filter(m => String(m.id) !== String(currentMerchantData.id));
+        // Cache the public merchant directory for 15 minutes; request status stays live.
+        const merchantsData = await getDataWithExpiry(
+          'star_b2b_live_merchants_v1',
+          EXPIRY_MS,
+          async () => {
+            const { data, error } = await supabaseClient
+              .from('merchants')
+              .select('id, shop_name, address, profile_image_url, is_open_today')
+              .eq('is_open_today', true);
+            if (error) throw error;
+            return data || [];
+          }
+        );
+        const { data: sentRows, error: sentError } = await supabaseClient
+          .from('merchant_contact_requests')
+          .select('receiver_merchant_id, is_read, created_at')
+          .eq('sender_merchant_id', currentMerchantData.id)
+          .order('created_at', { ascending: false });
+        if (sentError) throw sentError;
+
+        // 2. हर receiver_merchant_id के लिए लेटेस्ट स्टेटस मैप बनाएँ
+        const statusByReceiverId = new Map();
+        (sentRows || []).forEach(row => {
+          const key = String(row.receiver_merchant_id);
+          if (!statusByReceiverId.has(key)) {
+            statusByReceiverId.set(key, Boolean(row.is_read));
+          }
+        });
+
+        const otherMerchants = (merchantsData || []).filter(m => String(m.id) !== String(currentMerchantData.id));
+
         if (otherMerchants.length === 0) {
           container.innerHTML = `<div style="font-size:12px; color:#6B7280; text-align:center; padding:20px;">${currentLang === 'en' ? 'No other merchants in network.' : 'नेटवर्क में अभी कोई अन्य मर्चेंट नहीं है।'}</div>`;
           return;
         }
+
         container.innerHTML = otherMerchants.map(m => {
-          let phoneClean = m.phone ? m.phone.replace(/[^0-9]/g, '') : '';
-          let waLink = phoneClean ? `https://wa.me/91${phoneClean}` : '#';
-          let callLink = phoneClean ? `tel:${phoneClean}` : '#';
+          const safeId = String(m.id).replace(/'/g, "\\'");
+          const safeShopAttr = escapeHtml(m.shop_name || '').replace(/'/g, "\\'");
+          const phoneClean = '';
+
+          // अगर इस मर्चेंट को रिक्वेस्ट भेजी गई है तो दाएँ कोने पर Sent / Seen बैज दिखाएँ
+          const hasSentRequest = statusByReceiverId.has(String(m.id));
+          const badgeHtml = hasSentRequest ? getRequestStatusBadge(statusByReceiverId.get(String(m.id))) : '';
+
           return `
             <div style="background:#FFF; border:1px solid #E5E7EB; border-radius:12px; padding:14px; margin-bottom:12px;">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:45px; height:45px; border-radius:50%; background:#111827; overflow:hidden;"><img src="${escapeHtml(m.profile_image_url || 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=100')}" style="width:100%; height:100%; object-fit:cover;"></div>
-                <div style="flex:1;"><div style="font-size:15px; font-weight:900; color:#F59E0B;">${escapeHtml(m.shop_name)}</div><div style="font-size:11px; color:#6B7280;">📍 ${escapeHtml(m.address || 'Delhi')}</div></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                  <div style="width:45px; height:45px; border-radius:50%; background:#111827; overflow:hidden; flex-shrink:0;">
+                    <img src="${escapeHtml(m.profile_image_url || 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=100')}" style="width:100%; height:100%; object-fit:cover;">
+                  </div>
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-size:15px; font-weight:900; color:#F59E0B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.shop_name)}</div>
+                    <div style="font-size:11px; color:#6B7280;">📍 ${escapeHtml(m.address || 'Delhi')}</div>
+                  </div>
+                </div>
+                ${badgeHtml ? `<div style="flex-shrink:0;">${badgeHtml}</div>` : ''}
               </div>
               <div style="display:flex; gap:10px; margin-top:14px;">
-                <a href="${callLink}" style="flex:1; text-align:center; background:#EFF6FF; color:#1D4ED8; padding:10px; border-radius:10px; font-weight:800; text-decoration:none;">${currentLang === 'en' ? ' Call' : ' कॉल'}</a>
-                <a href="${waLink}" target="_blank" style="flex:1; text-align:center; background:#ECFDF5; color:#059669; padding:10px; border-radius:10px; font-weight:800; text-decoration:none;">${currentLang === 'en' ? '<svg width="18" height="18" viewBox="0 0 100 100" fill="#111827" style="display:inline-block; vertical-align:middle;"><path d="M 15 15 C 10 15, 10 50, 15 65 L 35 65 L 50 85 L 65 65 L 85 65 C 90 65, 90 15, 85 15 Z"/></svg> Message' : '<svg width="18" height="18" viewBox="0 0 100 100" fill="#111827" style="display:inline-block; vertical-align:middle;"><path d="M 15 15 C 10 15, 10 50, 15 65 L 35 65 L 50 85 L 65 65 L 85 65 C 90 65, 90 15, 85 15 Z"/></svg> मैसेज'}</a>
+                <button type="button" onclick="openContactReasonModal('${safeId}', '${safeShopAttr}', '${phoneClean}', 'call')"
+                  style="flex:1; text-align:center; background:#EFF6FF; color:#1D4ED8; padding:10px; border:none; border-radius:10px; font-weight:800; cursor:pointer;">
+                  ${currentLang === 'en' ? '📞 Call' : '📞 कॉल'}
+                </button>
+                <button type="button" onclick="openContactReasonModal('${safeId}', '${safeShopAttr}', '${phoneClean}', 'message')"
+                  style="flex:1; text-align:center; background:#ECFDF5; color:#059669; padding:10px; border:none; border-radius:10px; font-weight:800; cursor:pointer;">
+                  ${currentLang === 'en' ? '💬 Message' : '💬 मैसेज'}
+                </button>
               </div>
             </div>
           `;
         }).join('');
-      } catch(err) { container.innerHTML = `<div style="font-size:12px; color:#DC2626;">Error: ${escapeHtml(err.message)}</div>`; }
+      } catch (err) {
+        if (handleNetworkOrServerError(err)) return;
+        container.innerHTML = `<div style="font-size:12px; color:#DC2626;">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    // 1. रीज़न बॉक्स और सेंड बटन पॉपअप
+    function openContactReasonModal(receiverId, receiverShopName, receiverPhone, requestType) {
+      if (!currentMerchantData) {
+        return showCustomAlert(
+          currentLang === 'en' ? 'Login Required' : 'लॉगिन आवश्यक',
+          currentLang === 'en' ? 'Please login first.' : 'कृपया पहले लॉगिन करें।'
+        );
+      }
+
+      pendingContactTarget = {
+        receiverId,
+        receiverShopName,
+        receiverPhone: receiverPhone || '',
+        requestType: requestType === 'message' ? 'message' : 'call'
+      };
+
+      const title = requestType === 'message'
+        ? (currentLang === 'en' ? `Message Request — ${receiverShopName}` : `मैसेज रिक्वेस्ट — ${receiverShopName}`)
+        : (currentLang === 'en' ? `Call Request — ${receiverShopName}` : `कॉल रिक्वेस्ट — ${receiverShopName}`);
+
+      const msg = currentLang === 'en'
+        ? 'Please enter your requirement or reason before sending:'
+        : 'संपर्क करने से पहले अपनी ज़रूरत / रीज़न दर्ज करें:';
+
+      const bodyHtml = `
+        <div class="input-group" style="text-align:left; margin-top:6px;">
+          <label style="font-weight:800; color:#111827;">
+            ${currentLang === 'en' ? 'Reason / Requirement *' : 'रीज़न / ज़रूरत *'}
+          </label>
+          <textarea id="contactReasonTextarea" rows="3"
+            placeholder="${currentLang === 'en' ? 'e.g., Need stock details / wholesale rate' : 'जैसे: स्टॉक की ज़रूरत है / होलसेल रेट पूछना है'}"
+            style="width:100%; padding:10px; border:1px solid #D1D5DB; border-radius:8px; font-size:13px; background:#F9FAFB; color:#111827;"></textarea>
+        </div>
+        <div id="contactReasonError" style="color:#DC2626; font-size:11px; font-weight:700; text-align:left; min-height:16px; margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-compact" style="background:#F3F4F6; color:#111827; flex:1;" onclick="closeCustomPopup()">
+            ${currentLang === 'en' ? 'Cancel' : 'रद्द करें'}
+          </button>
+          <button type="button" id="sendContactReasonBtn" class="btn-compact btn-approve-comp" style="flex:1;" onclick="submitContactReasonRequest()">
+            ${currentLang === 'en' ? 'Send' : 'सेंड करें'}
+          </button>
+        </div>
+      `;
+
+      showCustomAlert(title, msg, bodyHtml, true);
+      setTimeout(() => {
+        const ta = document.getElementById('contactReasonTextarea');
+        if (ta) ta.focus();
+      }, 80);
+    }
+
+    // 2. सबमिट और शुक्रिया मैसेज
+    async function submitContactReasonRequest() {
+      if (!pendingContactTarget || !currentMerchantData || !supabaseClient) return;
+      if (!canMakeClientApiCall(`contact_request:${currentMerchantData.id}`, 3, 60_000)) return;
+
+      const ta = document.getElementById('contactReasonTextarea');
+      const errEl = document.getElementById('contactReasonError');
+      const btn = document.getElementById('sendContactReasonBtn');
+      const reason = ta ? ta.value.trim() : '';
+
+      if (!reason) {
+        if (errEl) {
+          errEl.innerText = currentLang === 'en'
+            ? 'Please enter a reason before submitting.'
+            : 'कृपया पहले रीज़न दर्ज करें, खाली फॉर्म नहीं भेजा जा सकता।';
+        }
+        if (ta) ta.focus();
+        return;
+      }
+
+      if (errEl) errEl.innerText = '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = currentLang === 'en' ? 'Sending...' : 'भेजा जा रहा है...';
+      }
+
+      const target = pendingContactTarget;
+      const senderPhoneClean = currentMerchantData.phone ? String(currentMerchantData.phone).replace(/[^0-9]/g, '') : '';
+
+      const { error } = await supabaseClient
+        .from('merchant_contact_requests')
+        .insert([{
+          sender_merchant_id: currentMerchantData.id,
+          receiver_merchant_id: target.receiverId,
+          sender_shop_name: currentMerchantData.shop_name || 'Merchant',
+          sender_phone: senderPhoneClean,
+          request_type: target.requestType,
+          reason: reason,
+          is_read: false
+        }]);
+
+      pendingContactTarget = null;
+      closeCustomPopup();
+
+      if (error) {
+        if (handleNetworkOrServerError(error)) return;
+        return showCustomAlert(currentLang === 'en' ? 'Error' : 'त्रुटि', error.message);
+      }
+
+      showCustomAlert(
+        currentLang === 'en' ? 'Sent — Thank You!' : 'सेंड हो गया — शुक्रिया!',
+        currentLang === 'en'
+          ? `Your request has been delivered to ${target.receiverShopName}. Thank you!`
+          : `आपकी रिक्वेस्ट ${target.receiverShopName} तक पहुँच गई है। रीज़न दर्ज करने के लिए शुक्रिया!`
+      );
+
+      await loadSentAndReceivedRequests();
+      await fetchB2BNetworkMerchants();
+    }
+
+    // 3. भेजी गई व आई हुई रिक्वेस्ट्स लोड करना
+    async function loadSentAndReceivedRequests() {
+      if (!currentMerchantData || !supabaseClient) return;
+
+      const sentBox = document.getElementById('sentContactRequestsBox');
+      const receivedBox = document.getElementById('receivedContactRequestsBox');
+
+      const [{ data: sentRows }, { data: receivedRows }] = await Promise.all([
+        supabaseClient
+          .from('merchant_contact_requests')
+          .select('id, request_type, reason, is_read, created_at')
+          .eq('sender_merchant_id', currentMerchantData.id)
+          .order('created_at', { ascending: false })
+          .limit(10),
+        supabaseClient
+          .from('merchant_contact_requests')
+          .select('id, sender_shop_name, sender_phone, request_type, reason, is_read, created_at')
+          .eq('receiver_merchant_id', currentMerchantData.id)
+          .order('created_at', { ascending: false })
+          .limit(15)
+      ]);
+
+      if (sentBox) {
+        if (!sentRows || sentRows.length === 0) {
+          sentBox.innerHTML = `<div style="font-size:11px; color:#6B7280;">${currentLang === 'en' ? 'No requests sent yet.' : 'अभी कोई रिक्वेस्ट नहीं भेजी गई।'}</div>`;
+        } else {
+          sentBox.innerHTML = sentRows.map(r => `
+            <div class="contact-req-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:11px; font-weight:800; color:#111827;">${r.request_type === 'message' ? '💬 Message' : '📞 Call'}</span>
+                ${getRequestStatusBadge(r.is_read)}
+              </div>
+              <div style="font-size:12px; color:#374151;">${escapeHtml(r.reason)}</div>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (receivedBox) {
+        if (!receivedRows || receivedRows.length === 0) {
+          receivedBox.innerHTML = `<div style="font-size:11px; color:#6B7280;">${currentLang === 'en' ? 'No incoming requests yet.' : 'अभी कोई आने वाली रिक्वेस्ट नहीं है।'}</div>`;
+        } else {
+          receivedBox.innerHTML = receivedRows.map(r => {
+            const cleanPhone = r.sender_phone ? String(r.sender_phone).replace(/[^0-9]/g, '') : '';
+            const callBackHref = cleanPhone ? `tel:${cleanPhone}` : '#';
+            const safeId = String(r.id).replace(/'/g, "\\'");
+
+            return `
+              <div class="contact-req-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <strong style="font-size:13px; color:#111827;">${escapeHtml(r.sender_shop_name || 'Merchant')}</strong>
+                  ${getRequestStatusBadge(r.is_read)}
+                </div>
+                <div style="font-size:12px; color:#374151; margin-bottom:8px;">${escapeHtml(r.reason)}</div>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn-compact" style="background:#EFF6FF; color:#1D4ED8; flex:1;"
+                    onclick="markRequestAsRead('${safeId}')">
+                    ${currentLang === 'en' ? 'Mark Seen' : 'पढ़ लिया'}
+                  </button>
+                  <a href="${callBackHref}" onclick="markRequestAsRead('${safeId}')"
+                    style="flex:1; text-align:center; background:#059669; color:#FFFFFF; padding:10px; border-radius:8px; font-size:12px; font-weight:800; text-decoration:none;">
+                    ${currentLang === 'en' ? '📞 Call Back' : '📞 कॉल बैक'}
+                  </a>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    async function loadIncomingContactRequestsInNotifications() {
+      const notifBox = document.getElementById('incomingContactRequestsNotifBox');
+      if (!notifBox) return;
+
+      if (!currentMerchantData || !supabaseClient) {
+        notifBox.innerHTML = `<div style="font-size:12px; color:#6B7280; text-align:center; padding:12px;">${currentLang === 'en' ? 'Please login first.' : 'कृपया पहले लॉगिन करें।'}</div>`;
+        return;
+      }
+
+      const { data: receivedRows, error } = await supabaseClient
+        .from('merchant_contact_requests')
+        .select('id, sender_merchant_id, sender_shop_name, sender_phone, request_type, reason, is_read, created_at')
+        .eq('receiver_merchant_id', currentMerchantData.id)
+        .order('created_at', { ascending: false })
+        .limit(15);
+
+      if (error) {
+        notifBox.innerHTML = `<div style="font-size:12px; color:#DC2626; text-align:center; padding:10px;">${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      if (!receivedRows || receivedRows.length === 0) {
+        notifBox.innerHTML = `<div style="font-size:12px; color:#6B7280; text-align:center; padding:12px;">${currentLang === 'en' ? 'No incoming call or message requests.' : 'अभी कोई कॉल या मैसेज रिक्वेस्ट नहीं आई है।'}</div>`;
+        return;
+      }
+
+      notifBox.innerHTML = receivedRows.map(r => {
+        const cleanPhone = r.sender_phone ? String(r.sender_phone).replace(/[^0-9]/g, '') : '';
+        const callBackHref = cleanPhone ? `tel:${cleanPhone}` : '#';
+        const safeId = String(r.id).replace(/'/g, "\\'");
+        const reqLabel = r.request_type === 'message'
+          ? (currentLang === 'en' ? '💬 Message Request' : '💬 मैसेज रिक्वेस्ट')
+          : (currentLang === 'en' ? '📞 Call Request' : '📞 कॉल रिक्वेस्ट');
+
+        return `
+          <div class="contact-req-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <strong style="font-size:13px; color:#111827;">${escapeHtml(r.sender_shop_name || 'Merchant')}</strong>
+              ${getRequestStatusBadge(r.is_read)}
+            </div>
+            <div style="font-size:11px; font-weight:700; color:#4B5563; margin-bottom:4px;">${reqLabel}</div>
+            <div style="font-size:12px; color:#374151; margin-bottom:10px;">${escapeHtml(r.reason)}</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-compact" style="background:#EFF6FF; color:#1D4ED8; flex:1;"
+                onclick="markRequestAsRead('${safeId}')">
+                ${currentLang === 'en' ? 'Mark Seen' : 'पढ़ लिया'}
+              </button>
+              <a href="${callBackHref}" onclick="markRequestAsRead('${safeId}')"
+                style="flex:1; text-align:center; background:#059669; color:#FFFFFF; padding:10px; border-radius:8px; font-size:12px; font-weight:800; text-decoration:none;">
+                ${currentLang === 'en' ? '📞 Call Back' : '📞 कॉल बैक'}
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 4. पढ़ लेने पर स्टेटस अपडेट (पहुँचा -> पढ़ लिया)
+    async function markRequestAsRead(requestId) {
+      if (!supabaseClient || !requestId) return;
+      await supabaseClient
+        .from('merchant_contact_requests')
+        .update({ is_read: true })
+        .eq('id', requestId)
+        .eq('receiver_merchant_id', currentMerchantData.id);
+      await loadSentAndReceivedRequests();
+      await loadIncomingContactRequestsInNotifications();
     }
 
     let merchantRealtimeChannel = null;
@@ -1190,6 +1731,13 @@
           const overlay = document.getElementById('notiOverlay');
           if (overlay?.classList.contains('open')) fetchNotificationsSidebar();
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'merchant_contact_requests', filter: `receiver_merchant_id=eq.${currentMerchantData.id}` }, () => {
+          loadIncomingContactRequestsInNotifications();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'merchant_contact_requests', filter: `sender_merchant_id=eq.${currentMerchantData.id}` }, () => {
+          const networkTab = document.getElementById('tab-network');
+          if (networkTab && networkTab.classList.contains('active')) fetchB2BNetworkMerchants();
+        })
         .subscribe();
     }
 
@@ -1198,6 +1746,10 @@
         currentMerchantData = null;
         if (merchantRealtimeChannel) { supabaseClient.removeChannel(merchantRealtimeChannel); merchantRealtimeChannel = null; }
         resetGate();
+        const sentRequestsBox = document.getElementById('sentContactRequestsBox');
+        const receivedRequestsBox = document.getElementById('incomingContactRequestsNotifBox');
+        if (sentRequestsBox) sentRequestsBox.innerHTML = `<div style="font-size:11px; color:#6B7280;">अभी कोई रिक्वेस्ट नहीं भेजी गई।</div>`;
+        if (receivedRequestsBox) receivedRequestsBox.innerHTML = `<div style="font-size:11px; color:#6B7280;">लॉगिन के बाद रिक्वेस्ट्स दिखेंगी।</div>`;
         document.getElementById('mainLoginGate').style.display = 'flex';
         fetchB2BNetworkMerchants(); 
       }
@@ -1213,7 +1765,6 @@
       document.getElementById('profileAuthBtn').innerHTML = `<svg width="18" height="18" viewBox="0 0 100 100" fill="#111827" style="display:inline-block; vertical-align:middle;"><path d="M 30 40 L 30 25 C 30 10, 70 10, 70 25 L 70 40 Z M 20 40 L 80 40 L 80 90 L 20 90 Z"/></svg> Logout`;
       document.getElementById('editProfileBtn').disabled = false;
       document.getElementById('changePinBtn').style.display = 'inline-flex';
-      loadMerchantViewCount(data.id);
       loadMerchantClaimCount(data.id);
       if (data.profile_image_url) {
         document.getElementById('merchantBannerDisplay').src = data.profile_image_url;
@@ -1232,21 +1783,21 @@
     async function loadMerchantViewCount(merchantId) {
       const metric = document.getElementById('metricVisitsVal');
       if (!metric || !supabaseClient || !merchantId) return;
-      metric.innerText = currentLang === 'en' ? 'Loading views...' : 'व्यूज़ लोड हो रहे हैं...';
-      let totalViews = 0;
-      const pageSize = 1000;
-      for (let start = 0; ; start += pageSize) {
-        const { data, error } = await supabaseClient.from('merchant_views')
-          .select('view_count').eq('merchant_id', merchantId).range(start, start + pageSize - 1);
-        if (error) {
-          metric.innerText = currentLang === 'en' ? 'Views unavailable' : 'व्यूज़ उपलब्ध नहीं';
-          return;
-        }
-        const rows = data || [];
-        totalViews += rows.reduce((sum, row) => sum + (Number(row.view_count) || 0), 0);
-        if (rows.length < pageSize) break;
+      metric.innerText = '...';
+
+      const { data, error } = await supabaseClient
+        .from('merchant_media_views')
+        .select('view_count')
+        .eq('merchant_id', merchantId);
+
+      if (error) {
+        console.error('Merchant view count fetch failed:', error.message);
+        metric.innerText = '0';
+        return;
       }
-      metric.innerText = currentLang === 'en' ? `${totalViews} Views` : `${totalViews} व्यूज़`;
+
+      const totalViews = (data || []).reduce((sum, row) => sum + (Number(row.view_count) || 0), 0);
+      metric.innerText = String(totalViews);
     }
 
     async function loadMerchantClaimCount(merchantId) {
@@ -1319,9 +1870,41 @@
               ? `<video src="${escapeHtml(mediaUrl)}#t=0.1" preload="metadata" muted playsinline></video><div class="media-type-badge"><svg width="18" height="18" viewBox="0 0 100 100" fill="#111827" style="display:inline-block; vertical-align:middle;"><rect x="10" y="20" width="55" height="60" rx="8"/><polygon points="70,35 90,25 90,75 70,65"/></svg> ${currentLang === 'en' ? 'Reel' : 'रील'}</div>`
               : `<img src="${escapeHtml(mediaUrl)}" alt="Post"><div class="media-type-badge">${currentLang === 'en' ? '🖼️ Post' : '🖼️ पोस्ट'}</div>`
             }
+            ${isVideo
+              ? `<span class="reel-grid-views" data-reel-view-id="${escapeHtml(item.id)}" style="position:absolute; bottom:4px; left:4px; display:inline-flex; align-items:center; gap:4px; background:rgba(0,0,0,.78); color:#fff; padding:3px 5px; border-radius:4px; font-size:12px; font-weight:800; pointer-events:none;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span class="view-num">${Number(item.view_count) || 0}</span>
+                </span>`
+              : `<div class="media-views-badge">👁 ${Number(item.view_count) || 0}</div>`}
             ${capText ? `<div class="media-caption-tag">${escapeHtml(capText)}</div>` : ''}
           </div>`;
       }).join('');
+    }
+
+    async function hydrateMerchantReelGridViews(merchantId) {
+      if (!supabaseClient || !merchantId) return;
+
+      const { data, error } = await supabaseClient
+        .from('merchant_media_views')
+        .select('media_id, view_count')
+        .eq('merchant_id', merchantId)
+        .eq('media_type', 'reel');
+
+      if (error) {
+        console.error('Reel grid views load error:', error.message);
+        return;
+      }
+
+      const viewsMap = new Map();
+      (data || []).forEach(row => {
+        viewsMap.set(String(row.media_id), Number(row.view_count) || 0);
+      });
+
+      document.querySelectorAll('[data-reel-view-id]').forEach(el => {
+        const rId = String(el.getAttribute('data-reel-view-id'));
+        const numEl = el.querySelector('.view-num');
+        if (numEl) numEl.innerText = String(viewsMap.get(rId) ?? 0);
+      });
     }
 
     async function fetchMerchantMedia(merchantId) {
@@ -1329,7 +1912,7 @@
       const localCached = getLocalMediaBackup(merchantId);
       try {
         const [{ data: reels, error: reelsError }, { data: posts, error: postsError }] = await Promise.all([
-          supabaseClient.from('merchant_reels').select('id, merchant_id, reel_url, caption, created_at').eq('merchant_id', merchantId).order('created_at', { ascending: false }),
+          supabaseClient.from('merchant_reels').select('id, merchant_id, reel_url, caption, merchant_expiry_reel, created_at').eq('merchant_id', merchantId).order('created_at', { ascending: false }),
           supabaseClient.from('merchant_posts').select('id, merchant_id, post_image_url, caption, created_at').eq('merchant_id', merchantId).order('created_at', { ascending: false })
         ]);
         if (reelsError) throw reelsError;
@@ -1344,15 +1927,27 @@
           const locUrl = loc.reel_url || loc.video_url || loc.post_image_url || loc.image_url || loc.url;
           if (locUrl && !dbUrls.has(locUrl)) merged.push(loc);
         });
-        cachedMerchantMediaList = merged;
-        saveLocalMediaBackup(merchantId, merged);
-        renderMediaGridFromList(merged);
+        const { data: viewRows, error: viewsError } = await supabaseClient
+          .from('merchant_media_views')
+          .select('media_id, media_type, view_count')
+          .eq('merchant_id', merchantId);
+        if (viewsError) console.error('Per-media view counts fetch failed:', viewsError.message);
+        const viewsByMedia = new Map((viewRows || []).map(row => [`${row.media_type}:${String(row.media_id)}`, Number(row.view_count) || 0]));
+        const mediaWithViews = merged.map(item => {
+          const mediaKind = item.media_type === 'video' ? 'reel' : 'post';
+          return { ...item, view_count: viewsByMedia.get(`${mediaKind}:${String(item.id)}`) ?? Number(item.view_count) ?? 0 };
+        });
+        cachedMerchantMediaList = mediaWithViews;
+        saveLocalMediaBackup(merchantId, mediaWithViews);
+        renderMediaGridFromList(mediaWithViews);
+        await hydrateMerchantReelGridViews(merchantId);
         return;
       } catch (err) {
         console.error('Media fetch failed:', err.message);
       }
       cachedMerchantMediaList = localCached;
       renderMediaGridFromList(localCached);
+      await hydrateMerchantReelGridViews(merchantId);
     }
 
     // Common image upload pipeline: HEIC conversion, JPEG compression, then the correct destination flow.
@@ -1686,6 +2281,18 @@
           .single();
         if (insertError) throw insertError;
 
+        const mediaKind = type === 'video' ? 'reel' : 'post';
+        try {
+          const { error: viewInitError } = await supabaseClient.rpc('init_merchant_media_view', {
+            p_merchant_id: currentMerchantData.id,
+            p_media_id: String(insertedRow.id),
+            p_media_type: mediaKind
+          });
+          if (viewInitError) console.warn('Could not initialize media views:', viewInitError.message || viewInitError);
+        } catch (viewInitError) {
+          console.warn('Could not initialize media views:', viewInitError.message || viewInitError);
+        }
+
         const newMediaObj = {
           ...insertedRow,
           video_url: type === 'video' ? insertedRow.reel_url : insertedRow.post_image_url,
@@ -1715,22 +2322,60 @@
       selectedActiveMedia = { id: mediaId, type: mediaType };
       const sheet = document.getElementById('reelActionSheet');
       if (sheet) sheet.classList.add('open');
+      const repostBtn = document.getElementById('reelRepostBtn');
+      const currentMedia = (cachedMerchantMediaList || []).find(item => String(item.id) === String(mediaId));
+      const expiryValue = currentMedia && currentMedia.merchant_expiry_reel;
+      const isExpiredReel = mediaType === 'video' && expiryValue && Number.isFinite(Date.parse(expiryValue)) && Date.parse(expiryValue) <= Date.now();
+      if (repostBtn) {
+        repostBtn.style.display = isExpiredReel ? 'flex' : 'none';
+        repostBtn.innerText = currentLang === 'en' ? '↻ Repost Reel' : '↻ रील दोबारा पोस्ट करें';
+      }
 
       const viewsInfoBox = document.getElementById('reelViewsInfoBox');
       if (!viewsInfoBox) return;
       viewsInfoBox.innerText = currentLang === 'en' ? 'Fetching views...' : 'व्यूज़ लोड हो रहे हैं...';
+      const likesInfoBox = document.getElementById('reelLikesInfoBox');
+      if (likesInfoBox) {
+        likesInfoBox.style.display = mediaType === 'video' ? 'block' : 'none';
+        likesInfoBox.innerText = currentLang === 'en' ? '⭐ Total Likes: ...' : '⭐ कुल लाइक्स: ...';
+      }
+
       try {
-        if (!supabaseClient) throw new Error('SUPABASE_CLIENT_UNAVAILABLE');
-        const { count, error } = await supabaseClient
-          .from('merchant_views')
-          .select('*', { count: 'exact', head: true })
-          .eq('media_id', mediaId);
+        if (!supabaseClient || !currentMerchantData) throw new Error('SUPABASE_CLIENT_UNAVAILABLE');
+        const mediaKind = mediaType === 'video' ? 'reel' : 'post';
+        const { data, error } = await supabaseClient
+          .from('merchant_media_views')
+          .select('view_count')
+          .eq('merchant_id', currentMerchantData.id)
+          .eq('media_id', String(mediaId))
+          .eq('media_type', mediaKind)
+          .maybeSingle();
+
         if (error) throw error;
+        const mediaViews = data ? (Number(data.view_count) || 0) : 0;
         viewsInfoBox.innerText = currentLang === 'en'
-          ? `👁️ Total Views for this media: ${count || 0}`
-          : `👁️ इस रील/पोस्ट के कुल व्यूज़: ${count || 0}`;
+          ? `👁️ Total Views for this media: ${mediaViews}`
+          : `👁️ इस रील/पोस्ट के कुल व्यूज़: ${mediaViews}`;
       } catch (e) {
-        viewsInfoBox.innerText = currentLang === 'en' ? '👁️ Views: 0' : '👁️ व्यूज़: 0';
+        console.error('Per-media view count fetch failed:', e);
+        viewsInfoBox.innerText = currentLang === 'en' ? '👁️ Views unavailable' : '👁️ व्यूज़ उपलब्ध नहीं';
+      }
+
+      if (mediaType === 'video' && likesInfoBox) {
+        try {
+          if (!supabaseClient) throw new Error('SUPABASE_CLIENT_UNAVAILABLE');
+          const { count, error } = await supabaseClient
+            .from('likes')
+            .select('id', { count: 'exact', head: true })
+            .eq('reel_id', String(mediaId));
+          if (error) throw error;
+          likesInfoBox.innerText = currentLang === 'en'
+            ? `⭐ Total Likes: ${count || 0}`
+            : `⭐ कुल लाइक्स: ${count || 0}`;
+        } catch (e) {
+          console.error('Per-reel likes fetch failed:', e);
+          likesInfoBox.innerText = currentLang === 'en' ? '⭐ Total Likes: 0' : '⭐ कुल लाइक्स: 0';
+        }
       }
     }
 
@@ -1787,15 +2432,60 @@
 
       const targetItem = cachedMerchantMediaList.find(x => String(x.id) === String(selectedActiveMedia.id));
 
-      if (actionType === 'delete') {
-        if (confirm(currentLang === 'en' ? "Are you sure you want to delete this?" : "क्या आप वाकई इसे डिलीट करना चाहते हैं?")) {
-          const mediaTable = selectedActiveMedia.type === 'video' ? 'merchant_reels' : 'merchant_posts';
-          const { error } = await supabaseClient.from(mediaTable).delete().eq('id', selectedActiveMedia.id).eq('merchant_id', currentMerchantData.id);
-          if (error) return showCustomAlert(currentLang === 'en' ? 'Error' : 'त्रुटि', error.message);
-          cachedMerchantMediaList = cachedMerchantMediaList.filter(x => String(x.id) !== String(selectedActiveMedia.id));
-          saveLocalMediaBackup(currentMerchantData.id, cachedMerchantMediaList);
-          renderMediaGridFromList(cachedMerchantMediaList);
+      if (actionType === 'repost') {
+        if (selectedActiveMedia.type !== 'video' || !targetItem) {
+          return showCustomAlert(currentLang === 'en' ? 'Cannot Repost' : 'रीपोस्ट नहीं हो सका', currentLang === 'en' ? 'Reel details are unavailable. Please refresh Studio and try again.' : 'रील की जानकारी नहीं मिली। कृपया Studio रिफ्रेश करके फिर कोशिश करें।');
         }
+        const expiryValue = targetItem.merchant_expiry_reel;
+        if (!expiryValue || !Number.isFinite(Date.parse(expiryValue)) || Date.parse(expiryValue) > Date.now()) {
+          return showCustomAlert(currentLang === 'en' ? 'Repost unavailable' : 'रीपोस्ट उपलब्ध नहीं', currentLang === 'en' ? 'Only expired reels can be reposted.' : 'सिर्फ़ expire हो चुकी reels को repost किया जा सकता है।');
+        }
+        const reelId = selectedActiveMedia.id;
+        const merchantId = currentMerchantData.id;
+        const currentCaption = targetItem.caption || '';
+        openPremiumEditPrompt(currentCaption, async (newCaption) => {
+          if (!currentMerchantData || String(currentMerchantData.id) !== String(merchantId)) return;
+          if (!canMakeClientApiCall('repost_media', 5, 60000)) return;
+          const { error } = await supabaseClient
+            .from('merchant_reels')
+            .update({ caption: newCaption, merchant_expiry_reel: null })
+            .eq('id', reelId)
+            .eq('merchant_id', merchantId);
+          if (error) return showCustomAlert(currentLang === 'en' ? 'Error' : 'त्रुटि', error.message);
+          cachedMerchantMediaList = cachedMerchantMediaList.map(item => String(item.id) === String(reelId)
+            ? { ...item, caption: newCaption, merchant_expiry_reel: null }
+            : item);
+          saveLocalMediaBackup(merchantId, cachedMerchantMediaList);
+          renderMediaGridFromList(cachedMerchantMediaList);
+          showCustomAlert(currentLang === 'en' ? 'Reposted ✅' : 'रीपोस्ट हो गई ✅', currentLang === 'en' ? 'The reel is live again with no expiry.' : 'रील फिर से live हो गई है और अब expire नहीं होगी।');
+        });
+      }
+      else if (actionType === 'delete') {
+        const mediaToDelete = { ...selectedActiveMedia };
+        const merchantId = currentMerchantData.id;
+        openNativeConfirmModal({
+          title: currentLang === 'en' ? 'Delete Item?' : 'आइटम डिलीट करें?',
+          message: currentLang === 'en'
+            ? 'This reel or post will be permanently removed.'
+            : 'यह रील या पोस्ट हमेशा के लिए हट जाएगी।',
+          confirmText: currentLang === 'en' ? 'Delete' : 'डिलीट करें',
+          cancelText: currentLang === 'en' ? 'Cancel' : 'रद्द करें',
+          danger: true,
+          onConfirm: async () => {
+            if (!currentMerchantData || String(currentMerchantData.id) !== String(merchantId)) return;
+            if (!canMakeClientApiCall('delete_media', 5, 60000)) return;
+            const mediaTable = mediaToDelete.type === 'video' ? 'merchant_reels' : 'merchant_posts';
+            const { error } = await supabaseClient
+              .from(mediaTable)
+              .delete()
+              .eq('id', mediaToDelete.id)
+              .eq('merchant_id', merchantId);
+            if (error) return showCustomAlert(currentLang === 'en' ? 'Error' : 'त्रुटि', error.message);
+            cachedMerchantMediaList = cachedMerchantMediaList.filter(x => String(x.id) !== String(mediaToDelete.id));
+            saveLocalMediaBackup(merchantId, cachedMerchantMediaList);
+            renderMediaGridFromList(cachedMerchantMediaList);
+          }
+        });
       } 
       else if (actionType === 'edit') {
         let currentCap = targetItem ? (targetItem.caption || targetItem.description || '') : '';
@@ -2200,7 +2890,7 @@
       if (clickedEl) clickedEl.classList.add('active');
       if(tabName === 'network') fetchB2BNetworkMerchants();
       if(tabName === 'manage-reels' && currentMerchantData) fetchMerchantMedia(currentMerchantData.id);
-      if(tabName === 'notifications') loadFullScreenNotifications();
+      if(tabName === 'notifications') { loadFullScreenNotifications(); loadIncomingContactRequestsInNotifications(); }
     }
 
     function showCustomAlert(title, message, html = '', hideDefaultOk = false) {
@@ -2212,6 +2902,37 @@
     }
     function closeCustomPopup() { document.getElementById('customPopupOverlay').classList.remove('open'); }
     function closePopupOnOutsideClick(e) { if (e.target.id === 'customPopupOverlay') closeCustomPopup(); }
+
+    function showServerErrorPopup(customMessage, customTitle) {
+      const title = customTitle || (currentLang === 'en'
+        ? 'Server Busy / Connection Issue'
+        : 'सर्वर या कनेक्शन में दिक्कत');
+      const message = customMessage || (currentLang === 'en'
+        ? 'Unable to reach the server right now. Please check your connection or try again in a moment.'
+        : 'अभी सर्वर से कनेक्ट नहीं हो पा रहा है। कृपया अपना इंटरनेट/कनेक्शन देखें या थोड़ी देर बाद दोबारा कोशिश करें।');
+      const actionHtml = `
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-compact" style="background:#F3F4F6; color:#111827; flex:1;" onclick="closeCustomPopup()">
+            ${currentLang === 'en' ? 'Close' : 'बंद करें'}
+          </button>
+          <button type="button" class="btn-compact" style="background:#111827; color:#FFFFFF; flex:1;" onclick="closeCustomPopup(); location.reload();">
+            ${currentLang === 'en' ? 'Reload' : 'रीलोड करें'}
+          </button>
+        </div>`;
+      if (typeof showCustomAlert === 'function') showCustomAlert(title, message, actionHtml, true);
+      else alert(`${title}\n\n${message}`);
+    }
+
+    function handleNetworkOrServerError(err) {
+      const rawMsg = String(err?.message || err || '').toLowerCase();
+      const isNetworkOrServer = !navigator.onLine ||
+        ['fetch', 'network', 'timeout', '500', '502', '503', '504'].some(token => rawMsg.includes(token));
+      if (isNetworkOrServer) {
+        showServerErrorPopup();
+        return true;
+      }
+      return false;
+    }
 
     function renderMerchantNotes() {
       const container = document.getElementById('merchantNotesListContainer');
