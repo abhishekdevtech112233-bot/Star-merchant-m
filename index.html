@@ -1,18 +1,26 @@
 
 <!DOCTYPE html>
-<!-- UPDATED BUILD: ONE ACTION PER CONTROL + SVG THUMBNAIL PICKER | 2026-12-15 -->
+<!-- FINAL POLISHED PWA BUILD | DIRECT NETWORK CALL + CLAIMS INNER DESIGN | 2026-12-16 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f25805" id="themeColorMeta">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Merchant App - All 9 Screens</title>
+  <meta name="description" content="Merchant Dashboard - Manage store status, special offers, reels, posts, counter QR, B2B network, and customer claims." />
+  <meta name="theme-color" id="themeColorMeta" content="#f25805" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Merchant App" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f6f7f9;color:#0f172a;min-height:100vh;display:flex;flex-direction:column;transition:background .25s,color .25s}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f6f7f9;color:#0f172a;min-height:100vh;display:flex;flex-direction:column;transition:background .25s,color .25s;padding-top:env(safe-area-inset-top, 0px)}
     body.dark{background:#0f172a;color:#f8fafc}
     .screen{display:none;flex-direction:column;flex:1;width:100%;min-height:100vh;position:relative}
     .screen.active{display:flex}
@@ -32,8 +40,15 @@
     body.dark .input-shell input,body.dark .input-shell select,body.dark .input-shell textarea{color:#f8fafc}
     .notif-dot{position:absolute;top:7px;right:8px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:1.5px solid #fff;display:none}
     .notif-dot.visible{display:block}
-    .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;font-size:12.5px;font-weight:500;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:200}
+    .toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;font-size:12.5px;font-weight:500;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:200;max-width:90vw;text-align:center}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    /* PWA Offline & Install UI */
+    .offline-banner{display:none;width:100%;background:#dc2626;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:6px 12px;z-index:120;position:sticky;top:0}
+    .offline-banner.show{display:block}
+    .pwa-install-bar{display:none;position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom, 0px));background:#111827;color:#fff;border:1px solid #374151;border-radius:16px;padding:10px 12px;z-index:85;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 25px rgba(0,0,0,.28)}
+    .pwa-install-bar.show{display:flex}
+    .pwa-install-btn{background:linear-gradient(180deg,#ff7a14 0%,#f25805 100%);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .pwa-dismiss-btn{background:rgba(255,255,255,.12);color:#e5e7eb;border:none;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px;flex-shrink:0}
     /* Exact SVG Bottom Nav */
     .bottom-nav{width:100%;background:#fff;border-top:1px solid #eaecf0;padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));position:fixed;bottom:0;left:0;right:0;z-index:60;display:none}
     .bottom-nav.show{display:block}
@@ -67,7 +82,11 @@
     .live-toggle{background:#33a84f;border-radius:999px;padding:3px 4px 3px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;border:none;color:#fff;font-size:13px;font-weight:600}
     .live-pill{background:#238e3c;padding:5px 9px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:12.5px}
     .live-dot{width:10px;height:10px;background:#fff;border-radius:50%}
-    .claims-card{background:linear-gradient(135deg,#101215 0%,#1b1e23 60%,#121418 100%);border-radius:18px;padding:18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .claims-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#101215 0%,#1b1e24 58%,#121419 100%);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 10px 24px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.08)}
+    .claims-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 88% 36%,rgba(249,115,22,.22) 0%,rgba(249,115,22,0) 52%),linear-gradient(115deg,transparent 28%,rgba(255,255,255,.045) 45%,transparent 62%);pointer-events:none;z-index:0}
+    .claims-bg-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+    .claims-content{position:relative;z-index:1}
+    .claims-card>svg.claims-ticket-svg{position:relative;z-index:1;flex-shrink:0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.34))}
     .offer-banner{margin-top:12px;border-radius:14px;background:linear-gradient(105deg,#ff811c 0%,#f9620d 55%,#ea4b07 100%);padding:16px 18px;color:#fff;display:flex;align-items:center;position:relative;overflow:hidden;min-height:108px}
     .change-offer-btn{margin-top:12px;width:100%;height:42px;background:#fff;border:1.2px solid #2e8b57;border-radius:10px;color:#15803d;font-size:14px;font-weight:600;cursor:pointer}
     body.dark .change-offer-btn{background:#0f172a;color:#4ade80;border-color:#22c55e}
@@ -126,7 +145,7 @@
     body.dark .key-btn{background:#1e293b;border-color:#334155;color:#f8fafc}
     .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;z-index:90}
     .modal-overlay.open{display:flex}
-    .settings-sheet{width:100%;max-height:90vh;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px 24px;display:flex;flex-direction:column;gap:12px}
+    .settings-sheet{width:100%;max-height:90vh;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:12px}
     body.dark .settings-sheet{background:#1e293b;color:#f8fafc}
     body.dark .top-bar,body.dark .white-card,body.dark .up-photo,body.dark .shop-card,body.dark .notif-card,body.dark .tab-btn,body.dark .option-card,body.dark .btn-out,body.dark .btn-net-chat,body.dark .key-btn{color:#f8fafc}
     body.dark .input-shell input::placeholder,body.dark .input-shell textarea::placeholder{color:#94a3b8}
@@ -140,15 +159,13 @@
     .badge-expired{background:#fee2e2;color:#dc2626;border:1px solid #fecaca}
     button,a{font-family:inherit}
     @media (max-width:420px){.wrap{padding-left:12px;padding-right:12px}.top-bar{padding-left:12px;padding-right:12px}.home-avatar{width:46px;height:46px}.qr-section{gap:9px}.qr-box{width:116px;height:116px}.claims-card{padding:15px}.current-banner{padding:13px}.current-banner h2{font-size:19px!important}.settings-sheet{padding-left:12px;padding-right:12px}}
-  
+
     /* Screenshot-inspired finishing details; existing interactions and component IDs remain unchanged. */
     .nav-item.active{background:#fff1df;color:#c4510b;font-weight:700}
     .nav-item.active.orange,.nav-item.active.indigo{background:#fff1df;color:#c4510b}
     .nav-bell-wrap{overflow:visible}
     .nav-bell-dot{top:-7px;right:-11px;min-width:16px;height:16px;width:auto;padding:0 4px;border-radius:999px;border:1.5px solid #fff;display:none;align-items:center;justify-content:center;color:#fff;font-size:9px;line-height:1;font-weight:800;white-space:nowrap}
     .nav-bell-dot.visible{display:flex}
-    .claims-card{position:relative;overflow:hidden}
-    .claims-card>svg{flex-shrink:0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28))}
     .offer-banner{isolation:isolate}
     .offer-banner>*{position:relative;z-index:1}
     .offer-banner::after{content:'%  ✦';position:absolute;z-index:0;right:2px;bottom:-28px;color:rgba(255,255,255,.18);font-size:74px;font-weight:900;letter-spacing:-8px;transform:rotate(-9deg);pointer-events:none}
@@ -168,22 +185,38 @@
     body.dark .profile-avatar{border-color:#1e293b}
     body.dark .offer-banner::after{color:rgba(255,255,255,.13)}
     @media(max-width:420px){.profile-avatar{left:12px;width:60px;height:60px;bottom:-22px}.profile-cover-wrap .cover-box{height:174px}}
-  
+
     .file-pick-btn{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid #f2b27d;border-radius:12px;background:linear-gradient(180deg,#fff8f1 0%,#fff0e3 100%);color:#c4510b;font-size:14px;font-weight:700;cursor:pointer;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
     .file-pick-btn:hover{background:#ffe8d3;box-shadow:0 3px 10px rgba(242,88,5,.12)}
     .file-pick-btn:active{transform:scale(.99)}
     .file-pick-btn:focus-visible{outline:3px solid rgba(245,158,11,.35);outline-offset:2px}
     body.dark .file-pick-btn{background:#2d1a10;border-color:#9a3412;color:#fdba74}
-    html, body {
-      background-color: #f25805;
-      padding-top: env(safe-area-inset-top, 0px);
-    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 </head>
 <body>
+
+  <!-- PWA Offline Status Indicator -->
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    ⚠️ You are offline — Live sync paused until internet returns
+  </div>
+
+  <!-- PWA Install App Prompt -->
+  <div id="pwaInstallBar" class="pwa-install-bar" role="dialog" aria-label="Install Merchant App">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <img src="./icon-192.png" alt="App icon" style="width:36px;height:36px;border-radius:9px;flex-shrink:0;" onerror="this.style.display='none'" />
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:700;">Install Merchant App</div>
+        <div style="font-size:11px;color:#cbd5e1;">Faster access from your home screen</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button id="pwaInstallBtn" class="pwa-install-btn" type="button">Install</button>
+      <button id="pwaDismissBtn" class="pwa-dismiss-btn" type="button" aria-label="Dismiss">✕</button>
+    </div>
+  </div>
 
   <!-- 1. LOGIN -->
   <section class="screen active" id="scr-login">
@@ -206,7 +239,7 @@
       <div class="join-card">
         <span style="background:#fff;border:1px solid #f2dac4;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:#111827;">New Merchant</span>
         <div style="font-size:19px;font-weight:700;margin-top:8px;">Want to join us?</div><div style="font-size:13.5px;color:#374151;">Contact for Registration</div>
-        <div style="display:flex;gap:10px;margin-top:12px;"><a href="tel:+918448813080" class="btn-call-lg">Call Us</a><a href="https://wa.me/918448813080?text=Namaste%2C%20I%20want%20to%20register%20my%20shop%20on%20Star%20Merchant" target="_blank" rel="noopener" class="btn-wa-lg">WhatsApp Us</a></div>
+        <div style="display:flex;gap:10px;margin-top:12px;"><a href="tel:+919870242077"  class="btn-call-lg">Call Us</a><a href="https://wa.me/919870242077 ?text=Namaste%2C%20I%20want%20to%20register%20my%20shop%20on%20Star%20Merchant" target="_blank" rel="noopener" class="btn-wa-lg">WhatsApp Us</a></div>
       </div>
       <div style="text-align:center;font-size:13.5px;font-weight:700;">100% Secure Login<div style="font-size:11.5px;font-weight:400;color:#4b5563;">Your data is protected with encryption</div></div>
     </div>
@@ -224,8 +257,17 @@
         <button class="live-toggle" id="storeToggle" type="button"><span id="toggleText">Open</span><span class="live-pill"><span id="liveLabel">Live</span><span class="live-dot"></span></span></button>
       </div>
       <div class="claims-card">
-        <div><div style="display:flex;gap:12px;"><span id="claimsCount" style="font-size:50px;font-weight:700;line-height:.9;">0</span><div><h3 style="font-size:20px;">Claims</h3><div id="claimsSubText" style="font-size:13px;color:#e4e7ec;">Total customer claims</div></div></div><button id="viewAllClaimsBtn" type="button" style="margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;">View all claims ›</button></div>
-        <svg width="76" height="84" viewBox="0 0 80 90" fill="none" aria-hidden="true"><path d="M25 14h38a5 5 0 0 1 5 5v13a7 7 0 0 0 0 14v24a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5V46a7 7 0 0 0 0-14V19a5 5 0 0 1 5-5Z" transform="rotate(12 40 44)" fill="#262a32" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="m35 37 7 7 13-15M34 56h20" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="claims-bg-art" viewBox="0 0 380 140" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <circle cx="330" cy="70" r="95" stroke="rgba(255,255,255,0.05)" stroke-width="1.2" />
+          <circle cx="330" cy="70" r="66" stroke="rgba(249,115,22,0.14)" stroke-width="1.2" stroke-dasharray="4 4" />
+          <path d="M-10 128 C75 82, 165 142, 270 96 C320 74, 360 88, 395 64" stroke="rgba(255,255,255,0.05)" stroke-width="1.4" />
+          <path d="M-10 138 C85 98, 175 152, 285 110 C335 90, 365 102, 395 82" stroke="rgba(249,115,22,0.09)" stroke-width="1" />
+          <circle cx="205" cy="24" r="1.5" fill="rgba(255,255,255,0.22)" />
+          <circle cx="236" cy="38" r="1" fill="rgba(249,115,22,0.35)" />
+          <circle cx="176" cy="112" r="1.2" fill="rgba(255,255,255,0.16)" />
+        </svg>
+        <div class="claims-content"><div style="display:flex;gap:12px;"><span id="claimsCount" style="font-size:50px;font-weight:700;line-height:.9;">0</span><div><h3 style="font-size:20px;">Claims</h3><div id="claimsSubText" style="font-size:13px;color:#e4e7ec;">Total customer claims</div></div></div><button id="viewAllClaimsBtn" type="button" style="margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;">View all claims ›</button></div>
+        <svg class="claims-ticket-svg" width="76" height="84" viewBox="0 0 80 90" fill="none" aria-hidden="true"><path d="M25 14h38a5 5 0 0 1 5 5v13a7 7 0 0 0 0 14v24a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5V46a7 7 0 0 0 0-14V19a5 5 0 0 1 5-5Z" transform="rotate(12 40 44)" fill="#262a32" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="m35 37 7 7 13-15M34 56h20" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div class="white-card">
         <div><h3 id="homeOfferTitle" style="font-size:16px;font-weight:700;">Set Special Discount Offer</h3><p style="font-size:12px;color:#667085;">Attract more walk-in customers today</p></div>
@@ -261,7 +303,6 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;"><div><h2 style="font-size:18px;font-weight:700;">Your Reels &amp; Posts</h2><p style="font-size:12px;color:#64748b;">Tap any item to play, edit, repost or delete</p></div><a id="studioSeeAllBtn" style="color:#0f766e;font-weight:600;font-size:13.5px;cursor:pointer;">See all ›</a></div>
       <div class="reels-grid" id="reelsGrid"></div>
-      
     </div>
   </section>
 
@@ -439,10 +480,10 @@
     </div>
   </div>
 
-  <!-- CONTACT REQUEST REASON MODAL -->
+  <!-- CONTACT REQUEST REASON MODAL (FOR CHAT ONLY) -->
   <div class="modal-overlay" id="contactReasonModal">
     <div class="settings-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:8px;"><strong id="contactModalTitle" style="font-size:17px;">Send Contact Request</strong><button class="circle-btn" data-close-modal="contactReasonModal" type="button">✕</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:8px;"><strong id="contactModalTitle" style="font-size:17px;">Send Chat Request</strong><button class="circle-btn" data-close-modal="contactReasonModal" type="button">✕</button></div>
       <p id="contactModalSub" style="font-size:13px;color:#64748b;">Share a reason so the merchant can connect with you.</p>
       <div class="input-shell" style="height:auto;padding:8px 12px;"><textarea id="contactReasonInput" rows="3" placeholder="e.g. Bulk grocery supply inquiry or collaboration..."></textarea></div>
       <button id="submitContactReasonBtn" type="button" class="btn-orange" style="height:44px;">Send Request</button>
@@ -469,31 +510,31 @@
     <div class="settings-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:8px;"><strong id="helpModalHeading" style="font-size:18px;">Merchant Support &amp; Help</strong><button class="circle-btn" data-close-modal="supportHelpModal" type="button">✕</button></div>
       <p id="helpModalBody" style="font-size:13.5px;color:#475467;line-height:1.5;">Need help with login PIN reset, store verification, reels upload, or counter QR? Reach our merchant support team directly.</p>
-      <div style="display:flex;gap:10px;"><a href="tel:+918448813080" class="btn-call-lg">Call Support</a><a href="https://wa.me/918448813080?text=Namaste%2C%20I%20need%20help%20with%20my%20Star%20Merchant%20account" target="_blank" rel="noopener" class="btn-wa-lg">WhatsApp Support</a></div>
+      <div style="display:flex;gap:10px;"><a href="tel:+91 987024277" class="btn-call-lg">Call Support</a><a href="https://wa.me/919870242077  ?text=Namaste%2C%20I%20need%20help%20with%20my%20Star%20Merchant%20account" target="_blank" rel="noopener" class="btn-wa-lg">WhatsApp Support</a></div>
     </div>
   </div>
 
-<!-- Banner / Thumbnail Guidance Glass + Slide/Zoom Modal -->
-<div id="bannerGlassCropModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:999999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#16161a;width:100%;max-width:440px;border-radius:20px;padding:18px;border:1px solid #27272a;color:#fff;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong style="font-size:15px;">🖼️ थंबनेल / बैनर सेट करें</strong>
-      <button type="button" id="toggleGlassBtn" style="background:#27272a;color:#F59E0B;border:1px solid #F59E0B;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">👁️ गाइडेंस ग्लास: ऑन</button>
-    </div>
-    <p style="font-size:11.5px;color:#9CA3AF;margin-bottom:12px;">इमेज को उंगली या माउस से स्लाइड/ड्रैग करके 150px ग्लास फ्रेम में एडजस्ट करें:</p>
-    <div id="glassCropStage" style="position:relative;width:100%;height:260px;background:#000;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;">
-      <img id="glassCropImg" alt="Crop source" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;pointer-events:none;max-width:none;" />
-      <div id="guidanceGlassOverlay" style="position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity .2s ease;display:flex;align-items:center;justify-content:center;">
-        <div style="width:100%;height:150px;border:2px dashed #F59E0B;background:rgba(255,255,255,.06);box-shadow:0 0 0 9999px rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;color:#FDE047;font-size:11.5px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.95);">✨ इस फ्रेम के अंदर बैनर एडजस्ट करें</div>
+  <!-- Banner / Thumbnail Guidance Glass + Slide/Zoom Modal -->
+  <div id="bannerGlassCropModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:999999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#16161a;width:100%;max-width:440px;border-radius:20px;padding:18px;border:1px solid #27272a;color:#fff;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:15px;">🖼️ थंबनेल / बैनर सेट करें</strong>
+        <button type="button" id="toggleGlassBtn" style="background:#27272a;color:#F59E0B;border:1px solid #F59E0B;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">👁️ गाइडेंस ग्लास: ऑन</button>
+      </div>
+      <p style="font-size:11.5px;color:#9CA3AF;margin-bottom:12px;">इमेज को उंगली या माउस से स्लाइड/ड्रैग करके 150px ग्लास फ्रेम में एडजस्ट करें:</p>
+      <div id="glassCropStage" style="position:relative;width:100%;height:260px;background:#000;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;">
+        <img id="glassCropImg" alt="Crop source" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;pointer-events:none;max-width:none;" />
+        <div id="guidanceGlassOverlay" style="position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity .2s ease;display:flex;align-items:center;justify-content:center;">
+          <div style="width:100%;height:150px;border:2px dashed #F59E0B;background:rgba(255,255,255,.06);box-shadow:0 0 0 9999px rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;color:#FDE047;font-size:11.5px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.95);">✨ इस फ्रेम के अंदर बैनर एडजस्ट करें</div>
+        </div>
+      </div>
+      <div style="margin:14px 0;"><input type="range" id="glassZoomSlider" min="0.5" max="3" step="0.05" value="1" style="width:100%;accent-color:#F59E0B;cursor:pointer;" /></div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" id="cancelGlassCropBtn" style="flex:1;padding:11px;background:#27272a;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;">रद्द करें</button>
+        <button type="button" id="applyGlassCropBtn" style="flex:1;padding:11px;background:#F59E0B;color:#0b0b0f;border:none;border-radius:10px;font-weight:900;cursor:pointer;">✅ कट करके सेव करें</button>
       </div>
     </div>
-    <div style="margin:14px 0;"><input type="range" id="glassZoomSlider" min="0.5" max="3" step="0.05" value="1" style="width:100%;accent-color:#F59E0B;cursor:pointer;" /></div>
-    <div style="display:flex;gap:10px;">
-      <button type="button" id="cancelGlassCropBtn" style="flex:1;padding:11px;background:#27272a;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;">रद्द करें</button>
-      <button type="button" id="applyGlassCropBtn" style="flex:1;padding:11px;background:#F59E0B;color:#0b0b0f;border:none;border-radius:10px;font-weight:900;cursor:pointer;">✅ कट करके सेव करें</button>
-    </div>
   </div>
-</div>
 
   <div class="toast" id="toast"></div>
 
@@ -640,9 +681,9 @@
       $('homeSupportBtn').addEventListener('click', () => showSupportModal('Merchant Support', 'Need help with claims, offers, or counter QR? Call or WhatsApp our support team.'));
       $('studioHelpBtn').addEventListener('click', () => showSupportModal('Studio Guidelines', 'Upload Reels (MP4/MOV, max 31 sec, max 25 MB) and Photo Posts (JPG/PNG/HEIC, max 8 MB) to showcase products and offers to local customers.'));
       $('reelHelpBtn').addEventListener('click', () => showSupportModal('Reel Upload Rules', 'Reels must be MP4 or MOV format, 31 seconds or shorter, and under 25 MB. Tap any uploaded reel in Studio to edit caption, repost, or delete.'));
-      $('networkSupportBtn').addEventListener('click', () => showSupportModal('B2B Network Help', 'Find other live merchants nearby. Tap Call or Chat on any shop card to send a contact request with your reason.'));
+      $('networkSupportBtn').addEventListener('click', () => showSupportModal('B2B Network Help', 'Find other live merchants nearby. Tap Call to dial the shop directly or tap Chat to send a message request.'));
 
-      // Offer Parsing & Serialization (clean separation of Title, Type, Conditions)
+      // Offer Parsing & Serialization
       const catArt = {
         grocery: '<svg viewBox="0 0 120 90"><ellipse cx="60" cy="78" rx="48" ry="8" fill="#FDBA86"/><rect x="24" y="28" width="32" height="44" rx="4" fill="#DC2626"/><rect x="64" y="18" width="18" height="54" rx="4" fill="#16A34A"/><circle cx="62" cy="64" r="18" fill="#EA580C"/><text x="62" y="68" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">OFFER</text></svg>',
         medicine: '<svg viewBox="0 0 120 90"><ellipse cx="60" cy="78" rx="48" ry="8" fill="#FDBA86"/><rect x="26" y="24" width="28" height="46" rx="4" fill="#fff" stroke="#0284C7"/><path d="M40 38v14M33 45h14" stroke="#EF4444" stroke-width="3.5"/><rect x="64" y="34" width="32" height="34" rx="4" fill="#E0F2FE"/><circle cx="62" cy="64" r="18" fill="#EA580C"/><text x="62" y="68" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">RX</text></svg>',
@@ -854,7 +895,7 @@
         }
       }
 
-      // Home: Store Status Toggle (update DB first, rollback on error)
+      // Home: Store Status Toggle
       $('storeToggle').addEventListener('click', async () => {
         if (!merchant || !db) return showToast('Login required');
         const prev = Boolean(merchant.is_open_today);
@@ -923,7 +964,7 @@
         }).join('');
       });
 
-      // Home: Counter QR & Claim PIN (Clean QR without dot overlay, working Copy, Download PNG, Share)
+      // Home: Counter QR & Claim PIN
       async function loadQr() {
         if (!merchant || !db) return;
         const { data, error } = await db
@@ -1449,7 +1490,6 @@
           return;
         }
 
-        // Trending card (top viewed item)
         const sortedByViews = [...allMediaItems].sort((a, b) => (mediaViewMap.get(String(b.id)) || 0) - (mediaViewMap.get(String(a.id)) || 0));
         const top = sortedByViews[0];
         if (top) {
@@ -1534,6 +1574,7 @@
         $('reelsGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       $('studioSeeAllBtn').addEventListener('click', toggleShowAllMedia);
+
       // Media Modal Actions: Edit Caption, Repost, Delete
       $('mediaSaveCaptionBtn').addEventListener('click', async () => {
         if (!activeMediaItem || !db || !merchant) return;
@@ -1590,7 +1631,6 @@
         try {
           const { error } = await db.from(table).delete().eq('id', activeMediaItem.id).eq('merchant_id', merchant.id);
           if (error) throw error;
-          // Best-effort storage cleanup if public URL matches bucket path
           try {
             const urlObj = new URL(activeMediaItem.url || '');
             const marker = '/storage/v1/object/public/';
@@ -1616,7 +1656,7 @@
         }
       });
 
-      // B2B Network (#scr-network)
+      // B2B Network (#scr-network) — Direct Phone Call on Call Button + Request System on Chat Button
       function networkCat(v) {
         const s = String(v || '').toLowerCase();
         if (s.includes('kirana') || s.includes('groc')) return 'kirana';
@@ -1678,7 +1718,6 @@
           cacheSet(cacheKey, data);
         }
 
-        // Fetch sent contact requests so we show Sent / Seen badges
         const sentRes = await db
           .from('merchant_contact_requests')
           .select('receiver_merchant_id,request_type,is_read,created_at')
@@ -1714,6 +1753,12 @@
             ? `<span class="badge-pill ${sentInfo.is_read ? 'badge-seen' : 'badge-sent'}">${sentInfo.is_read ? '✓ Seen' : '✓ Sent'}</span>`
             : '';
 
+          const phoneDigits = digits(x.phone);
+          const telHref = phoneDigits.length === 10 ? `+91${phoneDigits}` : phoneDigits;
+          const callAction = phoneDigits
+            ? `<a class="btn-net-call" href="tel:${esc(telHref)}">📞 Call</a>`
+            : `<button class="btn-net-call" type="button" data-no-phone="1">📞 Call</button>`;
+
           return `<article class="shop-card" data-c="${esc(sCat)}" data-s="${esc(searchStr)}">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <h3 style="font-size:18px;font-weight:700;">${esc(sName)}</h3>
@@ -1722,11 +1767,15 @@
             <div style="font-size:13px;color:#475467;margin-top:3px;"><span style="color:#16a34a;font-weight:600;">● Open Now</span>${x.category ? ` • ${esc(x.category)}` : ''}</div>
             <div class="shop-pill">📍 ${esc(sAddr)}</div>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
-              <button class="btn-net-call" type="button" data-req-id="${esc(String(x.id))}" data-req-type="call" data-req-name="${esc(sName)}">📞 Call</button>
+              ${callAction}
               <button class="btn-net-chat" type="button" data-req-id="${esc(String(x.id))}" data-req-type="message" data-req-name="${esc(sName)}">💬 Chat</button>
             </div>
           </article>`;
         }).join('');
+
+        netList.querySelectorAll('[data-no-phone]').forEach(btn => {
+          btn.addEventListener('click', () => showToast('Phone number unavailable for this shop'));
+        });
 
         netList.querySelectorAll('[data-req-id]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1735,8 +1784,8 @@
               type: btn.dataset.reqType,
               name: btn.dataset.reqName
             };
-            setText('contactModalTitle', `${btn.dataset.reqType === 'call' ? 'Call' : 'Chat'} Request to ${btn.dataset.reqName}`);
-            setText('contactModalSub', 'Enter your reason to send a B2B contact request.');
+            setText('contactModalTitle', `Chat Request to ${btn.dataset.reqName}`);
+            setText('contactModalSub', 'Enter your reason to send a B2B chat request.');
             $('contactReasonInput').value = '';
             openModal('contactReasonModal');
           });
@@ -1763,7 +1812,7 @@
           }]);
           if (error) throw error;
           closeModal('contactReasonModal');
-          showToast('Contact request sent!');
+          showToast('Chat request sent!');
           await loadNetwork(false);
         } catch (err) {
           fail(err, 'Contact request failed');
@@ -1871,6 +1920,7 @@
           if (item.kind === 'request') {
             const r = item.raw;
             const phoneDigits = digits(r.sender_phone);
+            const telHref = phoneDigits.length === 10 ? `+91${phoneDigits}` : phoneDigits;
             card.innerHTML = `
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:11px;font-weight:800;color:#ea580c;text-transform:uppercase;">${r.request_type === 'call' ? '📞 CALL REQUEST' : '💬 CHAT REQUEST'}</span>
@@ -1883,7 +1933,7 @@
               <p style="font-size:13px;color:#475467;">${esc(r.reason || 'Requested to connect with your shop')}</p>
               <div style="display:flex;gap:8px;margin-top:4px;">
                 ${!r.is_read ? `<button type="button" class="btn-out mark-seen-btn" data-req-id="${esc(String(r.id))}" style="flex:1;height:34px;">✓ Mark Seen</button>` : ''}
-                ${phoneDigits ? `<a href="tel:${esc(phoneDigits)}" class="btn-net-call" style="flex:1;justify-content:center;height:34px;text-decoration:none;">📞 Call Back</a>` : ''}
+                ${phoneDigits ? `<a href="tel:${esc(telHref)}" class="btn-net-call" style="flex:1;justify-content:center;height:34px;text-decoration:none;">📞 Call Back</a>` : ''}
               </div>
             `;
           } else if (item.kind === 'broadcast') {
@@ -2017,6 +2067,7 @@
         preview.style.display = merchant.profile_image_url ? 'block' : 'none';
         openModal('editProfileModal');
       }
+
       class GuidanceGlassCropper {
         constructor({ modalId, stageId, imgId, glassId, toggleBtnId, zoomId, cancelId, applyId }) {
           this.modal = document.getElementById(modalId);
@@ -2134,11 +2185,13 @@
           if (this.img) this.img.onload = null;
         }
       }
+
       const profileGlassCropper = new GuidanceGlassCropper({
         modalId: 'bannerGlassCropModal', stageId: 'glassCropStage', imgId: 'glassCropImg',
         glassId: 'guidanceGlassOverlay', toggleBtnId: 'toggleGlassBtn', zoomId: 'glassZoomSlider',
         cancelId: 'cancelGlassCropBtn', applyId: 'applyGlassCropBtn'
       });
+
       function openGlassCropper(file) {
         profileGlassCropper.open(file, blob => {
           const cropped = new File([blob], 'merchant-banner.jpg', { type: 'image/jpeg' });
@@ -2151,6 +2204,7 @@
           showToast('Thumbnail crop ready. Tap Save Profile to upload.');
         });
       }
+
       $('profileImageInput').addEventListener('change', async e => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2171,6 +2225,7 @@
           openGlassCropper(usableFile);
         } catch (err) { e.target.value = ''; profileImageFile = null; fail(err, 'Image conversion failed'); }
       });
+
       async function uploadProfileImage(file) {
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
         const safeId = String(merchant.id).replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -2181,6 +2236,7 @@
         if (!data?.publicUrl) throw new Error('Could not get public URL for uploaded thumbnail');
         return data.publicUrl;
       }
+
       $('editProfileBtn').addEventListener('click', openEditProfileModal);
       $('editPhoneInput').addEventListener('input', e => { e.target.value = digits(e.target.value).slice(0, 10); });
 
@@ -2369,7 +2425,7 @@
         }
       });
 
-      // Realtime Subscription (with exact merchant_id filters on reels & posts)
+      // Realtime Subscription
       function subscribeRealtime() {
         if (!db || !merchant) return;
         if (realtime) {
@@ -2407,7 +2463,7 @@
           .subscribe();
       }
 
-      // Logout (Full state cleanup + Realtime unsubscribe + Clear forms)
+      // Logout
       function logoutMerchant() {
         if (realtime && db) {
           db.removeChannel(realtime);
@@ -2452,26 +2508,70 @@
       $('logoutBtn').addEventListener('click', logoutMerchant);
     })();
   </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', async () => {
-        try {
-          const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
 
-          reg.addEventListener('updatefound', () => {
-            const worker = reg.installing;
-            if (!worker) return;
-            worker.addEventListener('statechange', () => {
-              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-                worker.postMessage({ type: 'SKIP_WAITING' });
-              }
-            });
-          });
-        } catch (err) {
-          console.warn('Service Worker registration failed:', err);
+  <!-- PWA Controller: Theme Color Sync, Offline Banner, Install Prompt & Service Worker -->
+  <script>
+    (() => {
+      const themeMeta = document.getElementById('themeColorMeta');
+      const syncThemeColor = () => {
+        if (themeMeta) {
+          themeMeta.content = document.body.classList.contains('dark') ? '#0f172a' : '#f25805';
+        }
+      };
+      syncThemeColor();
+      new MutationObserver(syncThemeColor).observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+
+      const offlineBanner = document.getElementById('offlineBanner');
+      const updateOnlineStatus = () => {
+        if (offlineBanner) offlineBanner.classList.toggle('show', !navigator.onLine);
+      };
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
+
+      let deferredPrompt = null;
+      const installBar = document.getElementById('pwaInstallBar');
+      const installBtn = document.getElementById('pwaInstallBtn');
+      const dismissBtn = document.getElementById('pwaDismissBtn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone && localStorage.getItem('pwa_install_dismissed') !== '1') {
+          installBar?.classList.add('show');
         }
       });
-    }
+
+      installBtn?.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        installBar?.classList.remove('show');
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      });
+
+      dismissBtn?.addEventListener('click', () => {
+        installBar?.classList.remove('show');
+        localStorage.setItem('pwa_install_dismissed', '1');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBar?.classList.remove('show');
+        deferredPrompt = null;
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service Worker registration failed:', err);
+          });
+        });
+      }
+    })();
   </script>
 </body>
-</html>
+</htm>
